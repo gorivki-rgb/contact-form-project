@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>צור קשר</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .form-container {
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      font-size: 2rem;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #555;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cdd5df;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #333;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background-color: #fafbfc;
+      direction: rtl;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+      background-color: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #4a90e2;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #357abd;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      background-color: #a0aab4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button:disabled:hover {
+      background-color: #a0aab4;
+    }
+
+    .error-msg {
+      color: #e74c3c;
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    input.invalid,
+    textarea.invalid {
+      border-color: #e74c3c;
+      background-color: #fff8f8;
+    }
+
+    input.valid,
+    textarea.valid {
+      border-color: #27ae60;
+      background-color: #f8fff9;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-msg {
+      display: none;
+      background-color: #eafaf1;
+      border: 1.5px solid #27ae60;
+      color: #1e8449;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 16px;
+    }
+
+    .success-msg.visible {
+      display: block;
+      animation: fadeIn 0.4s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h1>צור קשר</h1>
+    <form>
+      <div class="form-group">
+        <label for="fullname">שם מלא</label>
+        <input type="text" id="fullname" name="fullname" placeholder="הכנס את שמך המלא">
+        <span class="error-msg"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="email">אימייל</label>
+        <input type="email" id="email" name="email" placeholder="example@email.com">
+        <span class="error-msg"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">טלפון</label>
+        <input type="tel" id="phone" name="phone" placeholder="050-0000000">
+        <span class="error-msg"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="message">הודעה</label>
+        <textarea id="message" name="message" placeholder="כתוב את הודעתך כאן..."></textarea>
+        <span class="error-msg"></span>
+      </div>
+
+      <button type="submit">שלח</button>
+      <div class="success-msg" id="successMsg">ההודעה נשלחה בהצלחה! נחזור אליך בהקדם.</div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.querySelector('form');
+
+    function showError(input, message) {
+      input.classList.add('invalid');
+      input.classList.remove('valid');
+      const errorEl = input.nextElementSibling;
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+    }
+
+    function showValid(input) {
+      input.classList.add('valid');
+      input.classList.remove('invalid');
+      const errorEl = input.nextElementSibling;
+      errorEl.style.display = 'none';
+    }
+
+    function validate() {
+      let isValid = true;
+
+      const fullname = document.getElementById('fullname');
+      if (fullname.value.trim() === '') {
+        showError(fullname, 'יש להזין שם מלא');
+        isValid = false;
+      } else {
+        showValid(fullname);
+      }
+
+      const email = document.getElementById('email');
+      if (!email.value.includes('@') || email.value.trim() === '') {
+        showError(email, 'יש להזין כתובת אימייל תקינה');
+        isValid = false;
+      } else {
+        showValid(email);
+      }
+
+      const phone = document.getElementById('phone');
+      const phoneDigits = phone.value.replace(/[-\s]/g, '');
+      if (!/^\d{9,10}$/.test(phoneDigits)) {
+        showError(phone, 'מספר הטלפון חייב להכיל 9–10 ספרות בלבד');
+        isValid = false;
+      } else {
+        showValid(phone);
+      }
+
+      const message = document.getElementById('message');
+      if (message.value.trim().length < 10) {
+        showError(message, 'ההודעה חייבת להכיל לפחות 10 תווים');
+        isValid = false;
+      } else {
+        showValid(message);
+      }
+
+      return isValid;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const successMsg = document.getElementById('successMsg');
+      const btn = form.querySelector('button[type="submit"]');
+
+      successMsg.classList.remove('visible');
+
+      if (!validate()) return;
+
+      btn.disabled = true;
+      btn.textContent = 'שולח...';
+
+      setTimeout(function () {
+        btn.disabled = false;
+        btn.textContent = 'שלח';
+
+        alert(
+          'הנתונים שנשלחו:\n\n' +
+          'שם מלא: ' + document.getElementById('fullname').value + '\n' +
+          'אימייל: '  + document.getElementById('email').value   + '\n' +
+          'טלפון: '   + document.getElementById('phone').value   + '\n' +
+          'הודעה: '   + document.getElementById('message').value
+        );
+
+        form.reset();
+        document.querySelectorAll('input, textarea').forEach(el => {
+          el.classList.remove('valid', 'invalid');
+        });
+
+        successMsg.classList.remove('visible');
+        void successMsg.offsetWidth;
+        successMsg.classList.add('visible');
+
+        setTimeout(function () {
+          successMsg.classList.remove('visible');
+        }, 3000);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
